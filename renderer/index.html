@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEN2K TACTICAL COMMAND</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- TITLE BAR: SYSTEM OVERRIDE -->
+    <header class="title-bar">
+      <div class="system-id">
+        <div class="dot"></div>
+        <span>GEN2K_TCS::UPLINK_ESTABLISHED</span>
+      </div>
+      <div class="window-controls">
+        <button id="minimize-btn" class="win-btn">⁃</button>
+        <button id="maximize-btn" class="win-btn">▢</button>
+        <button id="close-btn" class="win-btn close">✕</button>
+      </div>
+    </header>
+
+    <!-- SIDEBAR: COMMAND NAV -->
+    <nav class="sidebar">
+      <a class="nav-item active" data-tab="operations-view">
+        <span>⟫ MISSIONS</span>
+      </a>
+      <a class="nav-item" data-tab="cluster-view">
+        <span>⟫ NODES_CLUSTER</span>
+      </a>
+      <a class="nav-item" data-tab="telemetry-view">
+        <span>⟫ TELEMETRY</span>
+      </a>
+      <div style="margin-top: auto; padding: var(--s-16); border-top: 1px solid var(--bg-tertiary);">
+        <button id="vault-access-btn" class="btn btn-secondary btn-xs" style="width: 100%;">⟫ ACCESS_VAULT</button>
+      </div>
+    </nav>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="viewport">
+      
+      <!-- TAB: OPERATIONS VIEW -->
+      <section id="operations-view" class="view-content">
+        <header class="page-header">
+          <div class="page-info">
+            <span class="label" style="color: var(--red-accent);">OP_CENTER_V1.1</span>
+            <h1>ACTIVE_MISSIONS</h1>
+          </div>
+          <button id="create-campaign-btn" class="btn btn-primary">⟫ INITIALIZE_MISSION</button>
+        </header>
+        <div id="campaigns-container" class="grid">
+          <!-- Mission items rendered here -->
+        </div>
+      </section>
+
+      <!-- TAB: MISSION DETAIL VIEW (HIDDEN) -->
+      <section id="campaign-detail-view" class="view-content hidden">
+        <header class="page-header">
+          <div class="page-info">
+            <button id="back-to-campaigns-btn" class="btn btn-ghost btn-xs mb-8" style="padding-left: 0;">« BACK_TO_DEPLOYS</button>
+            <h1 id="detail-campaign-name">MISSION_TITLE_PENDING</h1>
+          </div>
+          <div class="flex gap-8">
+             <button id="start-campaign-ctrl" class="btn btn-primary btn-xs">DEPLOY</button>
+             <button id="pause-campaign-ctrl" class="btn btn-secondary btn-xs hidden">HALT</button>
+             <button id="resume-campaign-ctrl" class="btn btn-primary btn-xs hidden">RESUME</button>
+             <button id="stop-campaign-ctrl" class="btn btn-secondary btn-xs hidden">ABORT</button>
+             <button id="delete-campaign-ctrl" class="btn btn-destructive btn-xs">PURGE</button>
+          </div>
+        </header>
+        
+        <div class="grid" style="grid-template-columns: 1fr 320px;">
+          <div class="panel">
+             <div class="panel-header">
+                <span class="panel-title">TRANSMISSION_STATUS</span>
+                <span id="progress-percent" class="label" style="font-family: var(--f-mono);">0%</span>
+             </div>
+             <div style="background: var(--bg-primary); height: 4px; margin-bottom: var(--s-24);">
+                <div id="progress-fill" style="width: 0%; height: 100%; background: var(--red-accent); transition: width 0.5s ease; box-shadow: 0 0 10px var(--red-glow);"></div>
+             </div>
+             <div class="grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="card">
+                   <span class="label">TOTAL_SEQ</span>
+                   <span id="stat-total" class="panel-title" style="font-size: 24px;">00</span>
+                </div>
+                <div class="card">
+                   <span class="label">SUCCESS_UPLINK</span>
+                   <span id="stat-sent" class="panel-title" style="font-size: 24px; color: var(--ui-green);">00</span>
+                </div>
+                <div class="card">
+                   <span class="label">FAILED_BURST</span>
+                   <span id="stat-failed" class="panel-title" style="font-size: 24px; color: var(--red-accent);">00</span>
+                </div>
+                <div class="card">
+                   <span class="label">QUEUED_DATA</span>
+                   <span id="stat-pending" class="panel-title" style="font-size: 24px; color: var(--text-secondary);">00</span>
+                </div>
+             </div>
+          </div>
+          
+          <div class="panel">
+             <span class="panel-title">MISSION_LOGS</span>
+             <div id="log-content" class="terminal-body" style="height: 380px; padding: 0; margin-top: var(--s-16); font-size: 11px;">
+                <!-- Local mission logs -->
+             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: NODES CLUSTER -->
+      <section id="cluster-view" class="view-content hidden">
+        <header class="page-header">
+          <div class="page-info">
+            <span class="label" style="color: var(--red-accent);">CLUSTER_NETWORK</span>
+            <h1>ACTIVE_NODES</h1>
+          </div>
+          <button id="add-device-btn" class="btn btn-primary">⟫ UPLINK_NEW_NODE</button>
+        </header>
+        <div id="sessions-container" class="grid">
+          <!-- Session items rendered here -->
+        </div>
+      </section>
+
+      <!-- TAB: TELEMETRY -->
+      <section id="telemetry-view" class="view-content hidden">
+        <header class="page-header">
+          <div class="page-info">
+            <span class="label" style="color: var(--red-accent);">GLOBAL_TELEMETRY</span>
+            <h1>SYSTEM_LOGS</h1>
+          </div>
+          <div class="flex gap-8">
+            <button id="export-logs-json-btn" class="btn btn-secondary btn-xs">EXPORT_JSON</button>
+            <button id="export-logs-csv-btn" class="btn btn-secondary btn-xs">EXPORT_CSV</button>
+            <button id="log-refresh-btn" class="btn btn-secondary btn-xs">REFRESH_LOGS</button>
+            <button id="cleanup-logs-btn" class="btn btn-ghost btn-xs" title="Cleanup logs older than 7 days">⟫_CLEANUP_OLD</button>
+            <button id="clear-logs-btn" class="btn btn-destructive btn-xs">PURGE_GLOBAL_LOGS</button>
+          </div>
+        </header>
+        
+        <!-- LOG FILTERS MATRIX -->
+        <div class="flex gap-16 mb-16 p-12 card" style="background: var(--bg-secondary); align-items: flex-end; border-radius: 0; border: 1px solid var(--bg-tertiary);">
+            <div class="field" style="margin-bottom: 0; flex: 1;">
+                <label class="label">SEARCH_TELEMETRY</label>
+                <input type="text" id="log-search-input" class="input btn-xs" style="height: 32px;" placeholder="Keyword search/correlation ID...">
+            </div>
+            <div class="field" style="margin-bottom: 0; width: 140px;">
+                <label class="label">LEVEL_THROTTLE</label>
+                <select id="log-level-filter" class="select btn-xs" style="height: 32px;">
+                    <option value="">ALL_LEVELS</option>
+                    <option value="DEBUG">DEBUG</option>
+                    <option value="INFO">INFO</option>
+                    <option value="WARNING">WARNING</option>
+                    <option value="ERROR">ERROR</option>
+                    <option value="CRITICAL">CRITICAL</option>
+                </select>
+            </div>
+            <div class="field" style="margin-bottom: 0; width: 160px;">
+                <label class="label">COMPONENT_FOCUS</label>
+                <select id="log-component-filter" class="select btn-xs" style="height: 32px;">
+                    <option value="">ALL_COMPONENTS</option>
+                    <option value="System">System</option>
+                    <option value="SessionManager">SessionManager</option>
+                    <option value="CampaignManager">CampaignManager</option>
+                    <option value="SendingEngine">SendingEngine</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                    <option value="Console">Console</option>
+                </select>
+            </div>
+            <button id="log-force-refresh" class="btn btn-secondary btn-xs" style="height: 32px;">SYNC_FEED</button>
+        </div>
+
+        <div class="grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: var(--s-16);">
+            <div class="card" style="padding: var(--s-12);">
+                <span class="label">STREAM_VOLUME</span>
+                <span id="log-stat-total" class="panel-title" style="font-size: 18px;">---</span>
+            </div>
+            <div class="card" style="padding: var(--s-12);">
+                <span class="label">FAULT_RATE</span>
+                <span id="log-stat-error-rate" class="panel-title" style="font-size: 18px; color: var(--ui-amber);">---</span>
+            </div>
+            <div class="card" style="padding: var(--s-12);">
+                <span class="label">CRITICAL_FAULTS</span>
+                <span id="log-stat-critical" class="panel-title" style="font-size: 18px; color: var(--red-accent);">---</span>
+            </div>
+            <div class="card" style="padding: var(--s-12);">
+                <span class="label">UPLINK_HEALTH</span>
+                <span id="log-stat-health" class="panel-title" style="font-size: 18px; color: var(--ui-green);">100%</span>
+            </div>
+        </div>
+        <div class="panel" style="padding: 0;">
+           <div id="system-logs-container" class="terminal-body" style="height: 600px;">
+              <!-- Global logs -->
+           </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- UNIVERSAL TERMINAL FOOTER -->
+    <footer class="terminal">
+      <div class="terminal-header">
+        <span class="terminal-title">⟫ SYSTEM_OUTPUT_STREAM</span>
+        <div class="flex gap-16 align-center">
+            <label class="flex align-center gap-8" style="cursor: pointer;">
+                <input type="checkbox" id="auto-scroll-terminal" checked>
+                <span class="label" style="font-size: 10px;">AUTO_SCROLL</span>
+            </label>
+            <button id="copy-terminal-btn" class="btn btn-ghost btn-xs" style="font-size: 9px;">COPY_STREAM</button>
+            <button id="fullscreen-op-btn" class="btn btn-ghost btn-xs" style="font-size: 9px;">◱</button>
+        </div>
+      </div>
+      <div id="terminal-stream" class="terminal-body">
+        <!-- Live stream items -->
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL: MISSION INITIALIZATION (STEP-BY-STEP) -->
+  <div id="campaign-modal" class="modal-overlay">
+    <div class="modal" style="max-width: 800px;">
+      <header class="modal-header">
+        <span class="panel-title">MISSION_INITIALIZATION_PROTOCOL</span>
+        <div class="flex gap-12" id="modal-steps-indicator">
+            <div class="step-dot active" data-step="1"></div>
+            <div class="step-dot" data-step="2"></div>
+            <div class="step-dot" data-step="3"></div>
+            <div class="step-dot" data-step="4"></div>
+        </div>
+      </header>
+      
+      <form id="campaign-form" onsubmit="handleCampaignSubmit(event)">
+        <!-- STEP 1: AUDIENCE & NODES -->
+        <div class="modal-body step-content" data-step="1">
+            <h3 class="panel-title mb-16" style="font-size: 14px; color: var(--red-accent);">01_UPLINK_TARGETS</h3>
+            <div class="field">
+                <label class="label">MISSION_NAME_ALIAS</label>
+                <input type="text" id="campaign-name" class="input" placeholder="e.g. ALPHA_GENESIS" required>
+            </div>
+            <div class="field">
+                <label class="label">NODE_ASSIGNMENT</label>
+                <div id="device-selector" class="panel" style="background: var(--bg-primary); padding: var(--s-16); max-height: 140px; overflow-y: auto;">
+                    <!-- Session checkboxes loaded here -->
+                </div>
+            </div>
+            <div class="field">
+                <label class="label">TARGET_PAYLOAD_RECIPENTS (PHONE_LIST)</label>
+                <textarea id="campaign-contacts" class="textarea" placeholder="Enter numbers (one per line)..." required></textarea>
+            </div>
+        </div>
+
+        <!-- STEP 2: MESSAGE CARGO -->
+        <div class="modal-body step-content hidden" data-step="2">
+            <h3 class="panel-title mb-16" style="font-size: 14px; color: var(--red-accent);">02_PAYLOAD_CONFIGURATION</h3>
+            <div class="field">
+                <div class="flex justify-between align-center mb-4">
+                    <label class="label">MESSAGE_TEMPLATE</label>
+                    <button type="button" class="btn btn-ghost btn-xs" onclick="insertNewKey()">+ ADD_RESOURCE_KEY</button>
+                </div>
+                <textarea id="campaign-message" class="textarea" style="height: 180px;" placeholder="Compose your mission payload... Use {key} for variations." required></textarea>
+            </div>
+            
+            <div id="variation-engine-section" class="hidden">
+                <div class="label mb-8">DETECTED_RESOURCE_DEPENDENCIES</div>
+                <div id="key-variation-manager" class="flex flex-direction-column gap-8 mb-16">
+                    <!-- Dynamic keys from vault checked here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3: TIMING & DELAY -->
+        <div class="modal-body step-content hidden" data-step="3">
+            <h3 class="panel-title mb-16" style="font-size: 14px; color: var(--red-accent);">03_TRANSMISSION_TIMING</h3>
+            <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
+                <div class="field">
+                    <label class="label">COUNTRY_UPLINK</label>
+                    <input type="text" id="campaign-country-code" class="input" value="1" placeholder="91">
+                </div>
+                <div class="field">
+                    <label class="label">MIN_INTERVAL (SEC)</label>
+                    <input type="number" id="campaign-min-delay" class="input" value="30" min="5">
+                </div>
+                <div class="field">
+                    <label class="label">MAX_INTERVAL (SEC)</label>
+                    <input type="number" id="campaign-max-delay" class="input" value="60" min="5">
+                </div>
+            </div>
+            <div class="panel mt-16" style="background: var(--bg-accent-low); border-color: var(--red-border);">
+                <span class="label" style="color: var(--red-accent);">SECURITY_ADVISORY</span>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Higher intervals reduce node detection probability. Recommended: 45-90s.</p>
+            </div>
+        </div>
+
+        <!-- STEP 4: PREVIEW & DEPLOY -->
+        <div class="modal-body step-content hidden" data-step="4">
+            <h3 class="panel-title mb-16" style="font-size: 14px; color: var(--red-accent);">04_FINAL_VALIDATION</h3>
+            <div class="label mb-8">BURST_SAMPLE_PREVIEW</div>
+            <div id="live-preview-container" class="panel" style="background: var(--bg-primary); padding: var(--s-12); font-size: 11px; height: 300px; overflow-y: auto;">
+                <!-- Live previews rendered here -->
+            </div>
+        </div>
+
+        <footer class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="modal-prev-btn" style="visibility: hidden;">⟫ BACK</button>
+            <button type="button" class="btn btn-primary" id="modal-next-btn">⟫ NEXT_PHASE</button>
+            <button type="submit" class="btn btn-primary hidden" id="execute-deployment-btn">⟫ EXECUTE_DEPLOYMENT</button>
+            <button type="button" class="btn btn-ghost" onclick="hideCampaignModal()">ABORT</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RESOURCE VAULT MANAGER -->
+  <div id="resource-manager-modal" class="modal-overlay">
+    <div class="modal" style="max-width: 900px;">
+      <header class="modal-header">
+        <span class="panel-title">MISSION_RESOURCE_VAULT</span>
+        <button id="close-resource-manager" class="win-btn">✕</button>
+      </header>
+      <div class="modal-body flex gap-24" style="min-height: 500px; padding: 0;">
+        <div id="vault-key-list" style="flex: 1; border-right: 1px solid var(--bg-tertiary); padding: var(--s-24);">
+          <header class="flex justify-between align-center mb-16">
+            <span class="label">RESOURCE_INDEX</span>
+            <button class="btn btn-primary btn-xs" onclick="createNewVaultKey()">+ NEW_KEY</button>
+          </header>
+          <div id="vault-keys-container" class="flex flex-direction-column gap-8" style="overflow-y: auto; max-height: 500px;"></div>
+        </div>
+        <div id="vault-key-editor" class="flex flex-direction-column hidden" style="flex: 2; padding: var(--s-24); background: var(--bg-tertiary);">
+          <!-- Variations editor rendered by JS -->
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button class="btn btn-secondary" onclick="hideVaultManager()">CLOSE_VAULT</button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

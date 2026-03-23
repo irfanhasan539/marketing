@@ -1,0 +1,6 @@
+@echo off
+TITLE GEN2K TACTICAL COMMAND
+COLOR 0C
+echo [SYSTEM] INITIATING TACTICAL UPLINK...
+cd /d "%~dp0"
+npm start
